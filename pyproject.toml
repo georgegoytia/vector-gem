@@ -23,8 +23,8 @@ classifiers = [
 
 [project.urls]
 Homepage = "https://vector-system.systems"
-Repository = "https://github.com/manifold-vector/vector-gem"
-"Bug Tracker" = "https://github.com/manifold-vector/vector-gem/issues"
+Repository = "https://github.com/georgegoytia/vector-gem"
+"Bug Tracker" = "https://github.com/georgegoytia/vector-gem/issues"
 
 [project.scripts]
 gem = "vector_gem.cli:main"

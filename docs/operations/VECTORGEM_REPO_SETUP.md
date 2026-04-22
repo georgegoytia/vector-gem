@@ -7,7 +7,7 @@ vector-gem uses a **GitLab-primary, GitHub-mirror** model:
 | Repo | Visibility | Role |
 |---|---|---|
 | `gitlab.com/eos1410350/vector-gem` | Private | Canonical source of truth, CI/CD |
-| `github.com/manifold-vector/vector-gem` | Public | Mirror for community discovery, PyPI links |
+| `github.com/georgegoytia/vector-gem` | Public | Mirror for community discovery, PyPI links |
 
 All commits go to GitLab first. GitHub is a push mirror — it receives every push automatically via a GitLab CI job.
 
@@ -34,23 +34,43 @@ All commits go to GitLab first. GitHub is a push mirror — it receives every pu
 
 ---
 
-## One-Time Setup
+## Status: Already Configured (2026-04-22)
+
+Both repos have been created and the initial push completed:
+
+| Remote | URL | Status |
+|---|---|---|
+| `origin` | `https://gitlab.com/eos1410350/vector-gem.git` | ✅ Private, code pushed |
+| `github-mirror` | `https://github.com/georgegoytia/vector-gem.git` | ✅ Public, code pushed |
+
+## One Remaining Manual Step: Set CI Variable
+
+The GitLab API token available at setup time lacked project-write scope for CI variables.
+Add it manually in **30 seconds**:
+
+1. Go to https://gitlab.com/eos1410350/vector-gem/-/settings/ci_cd
+2. Expand **Variables**
+3. Click **Add variable**
+4. Key: `GITHUB_MIRROR_URL`
+5. Value: `https://<your-github-token>@github.com/georgegoytia/vector-gem.git`
+6. Toggle **Masked** ON, **Protected** OFF
+7. Save
+
+Without this variable, the `mirror:github` CI job will fail (with `allow_failure: true`, so it won't block deploys).
+
+## PyPI Token (for publish)
+
+Add `PYPI_TOKEN` to the same CI/CD variables page when you're ready to publish to PyPI.
+
+## For Future Fresh Setups
 
 ```bash
 # From vector-gate/packages/vector-gem/
-export GITLAB_TOKEN=glpat-xxxxx
-export GITHUB_TOKEN=ghp_xxxxx
+export GITLAB_TOKEN=glpat-xxxxx   # api scope PAT
+export GITHUB_TOKEN=ghp_xxxxx     # repo scope PAT
 
 bash scripts/setup_vectorgem_repos.sh
 ```
-
-This script:
-1. Creates the private GitLab repo via API
-2. Sets git `origin` → GitLab
-3. Pushes `main` branch and all tags
-4. Creates the public GitHub repo via API
-5. Adds `github-mirror` remote and pushes
-6. Sets `GITHUB_MIRROR_URL` as a masked CI/CD variable on GitLab (used by `.gitlab-ci.yml` mirror job)
 
 ---
 
@@ -77,7 +97,7 @@ mirror:github:
 ### If you upgrade to GitLab Premium later
 
 Go to **Settings > Repository > Mirroring repositories** and add:
-- URL: `https://github.com/manifold-vector/vector-gem.git`
+- URL: `https://github.com/georgegoytia/vector-gem.git`
 - Mirror direction: Push
 - Authentication: token (GitHub PAT)
 - Check "Only protected branches"
@@ -121,7 +141,7 @@ If the setup script fails to set variables, add them manually:
 | Key | Value | Options |
 |---|---|---|
 | `PYPI_TOKEN` | `pypi-xxxxxxxxxx` | Masked, Protected |
-| `GITHUB_MIRROR_URL` | `https://<token>@github.com/manifold-vector/vector-gem.git` | Masked |
+| `GITHUB_MIRROR_URL` | `https://<token>@github.com/georgegoytia/vector-gem.git` | Masked |
 
 **GitHub:** Settings > Environments > `pypi`
 - Enable PyPI trusted publishing (no token needed — uses OIDC)
@@ -157,7 +177,7 @@ GitLab CI will:
 
 ```
 origin          → https://gitlab.com/eos1410350/vector-gem.git   (canonical)
-github-mirror   → https://github.com/manifold-vector/vector-gem.git (mirror)
+github-mirror   → https://github.com/georgegoytia/vector-gem.git (mirror)
 ```
 
 Verify with: `git remote -v`
